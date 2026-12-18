@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+*.woff2 binary
+app/plant3d/vendor/*.js -diff linguist-vendored
+*.mp4 binary

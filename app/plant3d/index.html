@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <title>AquaTwin 3B tesis görünümü</title>
+    <link rel="stylesheet" href="style.css?v=3" />
+  </head>
+  <body>
+    <div id="stage">
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <div id="labels"></div>
+      <div id="clock">
+        <div id="date"></div>
+        <div id="status" role="status"></div>
+      </div>
+      <div id="view-buttons">
+        <button id="zoom-in" title="Yakınlaştır" aria-label="Yakınlaştır">+</button>
+        <button id="zoom-out" title="Uzaklaştır" aria-label="Uzaklaştır">−</button>
+        <button id="reset" title="Görünümü sıfırla" aria-label="Görünümü sıfırla">⟲</button>
+      </div>
+      <div id="hint">Döndürmek için sürükleyin, sayacın grafiği için üniteye tıklayın</div>
+    </div>
+    <div id="player">
+      <button id="play" aria-label="Oynat">▶</button>
+      <div id="track">
+        <svg id="timeline" aria-hidden="true"></svg>
+        <input id="seek" type="range" min="0" value="0" step="1" aria-label="Saat" />
+      </div>
+      <button id="next">Sonraki olay</button>
+      <button id="speed" title="Oynatma hızı">1×</button>
+    </div>
+    <div id="legend"></div>
+    <script type="module" src="scene.js?v=5"></script>
+  </body>
+</html>

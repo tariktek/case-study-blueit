@@ -1,0 +1,35 @@
+[server]
+enableStaticServing = true  # serves the bundled font from app/static
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#257de0"
+backgroundColor = "#f1f5f7"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#14303f"
+borderColor = "#d7e1e7"
+showWidgetBorder = true
+baseRadius = "10px"
+baseFontSize = 15
+font = "'Instrument Sans', sans-serif"
+headingFontSizes = ["1.9rem", "1.3rem", "1.1rem"]
+headingFontWeights = [650, 650, 600]
+metricValueFontSize = "1.7rem"
+metricValueFontWeight = 600
+
+[[theme.fontFaces]]
+family = "Instrument Sans"
+url = "app/static/instrument-sans-latin-wght-normal.woff2"
+weight = "400 700"
+
+[[theme.fontFaces]]
+family = "Instrument Sans"
+url = "app/static/instrument-sans-latin-ext-wght-normal.woff2"
+weight = "400 700"
+unicodeRange = "U+0100-02BA, U+1E00-1E9F, U+20A0-20C0"

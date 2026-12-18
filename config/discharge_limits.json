@@ -1,0 +1,62 @@
+{
+  "regulation": "Su Kirliliği Kontrolü Yönetmeliği",
+  "scope": "Alıcı ortama doğrudan deşarj. Kanalizasyona deşarjda idarenin kendi limitleri geçerlidir.",
+  "source": {
+    "annex_url": "https://www.mevzuat.gov.tr/MevzuatMetin/yonetmelik/7.5.7221-EK.docx",
+    "text_url": "https://www.mevzuat.gov.tr/MevzuatMetin/yonetmelik/7.5.7221.pdf",
+    "official_gazette": "31/12/2004 - 25687; konsolide metnin değişiklik listesindeki son tarih 23/10/2025",
+    "accessed": "2026-12-18",
+    "note": "Değerler konsolide resmî ekten birebir aktarıldı. 2004 tarihli ilk metindeki Tablo 10 farklıdır (ör. renk parametresi yoktur)."
+  },
+  "sample_type": "2 saatlik kompozit numune",
+  "tables": {
+    "10.2": {
+      "title": "Tekstil Sanayii (Dokunmuş Kumaş Terbiyesi ve Benzerleri)",
+      "limits": [
+        {"parameter": "KOİ", "name": "Kimyasal oksijen ihtiyacı", "unit": "mg/L", "max": 300},
+        {"parameter": "AKM", "name": "Askıda katı madde", "unit": "mg/L", "max": 140},
+        {"parameter": "NH4-N", "name": "Amonyum azotu", "unit": "mg/L", "max": 5},
+        {"parameter": "Serbest klor", "name": "Serbest klor", "unit": "mg/L", "max": 0.3},
+        {"parameter": "Toplam krom", "name": "Toplam krom", "unit": "mg/L", "max": 2},
+        {"parameter": "Sülfür", "name": "Sülfür (S-2)", "unit": "mg/L", "max": 0.1},
+        {"parameter": "Sülfit", "name": "Sülfit", "unit": "mg/L", "max": 1},
+        {"parameter": "Fenol", "name": "Fenol", "unit": "mg/L", "max": 1},
+        {"parameter": "ZSF", "name": "Balık biyodeneyi", "unit": null, "max": 4},
+        {"parameter": "pH", "name": "pH", "unit": null, "min": 6, "max": 9},
+        {"parameter": "Renk", "name": "Renk", "unit": "Pt-Co", "max": 280}
+      ]
+    },
+    "10.3": {
+      "title": "Tekstil Sanayii (Pamuklu Tekstil ve Benzerleri)",
+      "limits": [
+        {"parameter": "KOİ", "name": "Kimyasal oksijen ihtiyacı", "unit": "mg/L", "max": 225},
+        {"parameter": "AKM", "name": "Askıda katı madde", "unit": "mg/L", "max": 160},
+        {"parameter": "NH4-N", "name": "Amonyum azotu", "unit": "mg/L", "max": 5},
+        {"parameter": "Serbest klor", "name": "Serbest klor", "unit": "mg/L", "max": 0.3},
+        {"parameter": "Toplam krom", "name": "Toplam krom", "unit": "mg/L", "max": 2},
+        {"parameter": "Sülfür", "name": "Sülfür (S-2)", "unit": "mg/L", "max": 0.1},
+        {"parameter": "Sülfit", "name": "Sülfit", "unit": "mg/L", "max": 1},
+        {"parameter": "Yağ ve gres", "name": "Yağ ve gres", "unit": "mg/L", "max": 10},
+        {"parameter": "ZSF", "name": "Balık biyodeneyi", "unit": null, "max": 4},
+        {"parameter": "pH", "name": "pH", "unit": null, "min": 6, "max": 9},
+        {"parameter": "Renk", "name": "Renk", "unit": "Pt-Co", "max": 280}
+      ]
+    },
+    "10.5": {
+      "title": "Tekstil Sanayii (Örgü Kumaş Terbiyesi ve Benzerleri)",
+      "limits": [
+        {"parameter": "KOİ", "name": "Kimyasal oksijen ihtiyacı", "unit": "mg/L", "max": 250},
+        {"parameter": "NH4-N", "name": "Amonyum azotu", "unit": "mg/L", "max": 5},
+        {"parameter": "Serbest klor", "name": "Serbest klor", "unit": "mg/L", "max": 0.3},
+        {"parameter": "Yağ ve gres", "name": "Yağ ve gres", "unit": "mg/L", "max": 10},
+        {"parameter": "Toplam krom", "name": "Toplam krom", "unit": "mg/L", "max": 2},
+        {"parameter": "Sülfür", "name": "Sülfür (S-2)", "unit": "mg/L", "max": 0.1},
+        {"parameter": "Sülfit", "name": "Sülfit", "unit": "mg/L", "max": 1},
+        {"parameter": "Fenol", "name": "Fenol", "unit": "mg/L", "max": 1},
+        {"parameter": "ZSF", "name": "Balık biyodeneyi", "unit": null, "max": 4},
+        {"parameter": "pH", "name": "pH", "unit": null, "min": 6, "max": 9},
+        {"parameter": "Renk", "name": "Renk", "unit": "Pt-Co", "max": 280}
+      ]
+    }
+  }
+}

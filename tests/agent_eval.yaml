@@ -1,0 +1,58 @@
+# Agent evaluation questions.
+# tools:     at least one of these must be called
+# mentions:  every group needs one match in the answer (case-insensitive; stems, since Turkish adds suffixes)
+# reference: a call that must already contain the right answer. pytest checks it without an LLM,
+#            so a wrong agent answer can be told apart from a wrong tool.
+- id: 1
+  question: "Bu hafta en çok su nerede kaybedildi?"
+  tools: [detect_anomalies]
+  mentions: [["yıkama"], ["kaçak", "sızıntı"], ["25 Kasım", "25.11", "25–27 Kasım", "25-27 Kasım"]]
+  reference:
+    tool: detect_anomalies
+    arguments: {start: "2026-11-24", end: "2026-11-30"}
+    event: {kind: leak, location: WASHING}
+
+- id: 2
+  question: "12 Kasım gecesi boyahanede ne oldu?"
+  tools: [detect_anomalies, get_timeseries]
+  mentions: [["boyama"], ["22:00", "22.00"], ["tüketim", "çekiş", "çekil"]]
+  reference:
+    tool: detect_anomalies
+    arguments: {start: "2026-11-12T20:00", end: "2026-11-13T08:00"}
+    event: {kind: excess_use, location: DYEING}
+
+- id: 3
+  question: "Soğutma kulesindeki kayıp normal mi?"
+  tools: [mass_balance]
+  mentions: [["soğutma kulesi"], ["buharlaş"], ["normal", "beklenen"]]
+  reference:
+    tool: mass_balance
+    arguments: {location: COOLING_TOWER, start: "2026-11-01", end: "2026-11-30"}
+    fields: {expected_loss_ratio_pct: 75.0}
+
+- id: 4
+  question: "M05 sayacına güvenebilir miyiz?"
+  tools: [detect_anomalies, get_timeseries]
+  mentions: [["M05"], ["sapma", "kayma", "düşük ölç", "eksik ölç"], ["kalibr", "doğrula", "kontrol"], ["15–21 Kasım", "15-21 Kasım", "19 Kasım", "19–21 Kasım", "19-21 Kasım"]]
+  reference:
+    tool: detect_anomalies
+    arguments: {start: "2026-11-01", end: "2026-11-30"}
+    event: {kind: meter_drift, location: WASHING, meter: M05}
+
+- id: 5
+  question: "Son 30 günde toplam kaç m³ su kaçakla kayboldu?"
+  tools: [detect_anomalies]
+  mentions: [["464"], ["m³", "m3", "metreküp"]]
+  reference:
+    tool: detect_anomalies
+    arguments: {start: "2026-11-01", end: "2026-11-30"}
+    fields: {total_leak_m3: 464.1}
+
+- id: 6
+  question: "Deşarj limitlerimiz neler?"
+  tools: [get_discharge_limits]
+  mentions: [["KOİ"], ["300"], ["10.2"], ["280"]]
+  reference:
+    tool: get_discharge_limits
+    arguments: {}
+    fields: {table: "Tablo 10.2: Tekstil Sanayii (Dokunmuş Kumaş Terbiyesi ve Benzerleri)"}

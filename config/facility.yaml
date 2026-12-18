@@ -1,0 +1,104 @@
+# AquaTwin facility model. All data produced from this file is SYNTHETIC.
+# Units: flow m3/h, volume m3, production kg/h, specific use L/kg.
+seed: 42
+timezone: Europe/Istanbul
+
+nodes:
+  MAINS:         {label: "Şebeke girişi",       meter: M01, pos: [0.0, 1.5]}
+  WELL:          {label: "Kuyu girişi",         meter: M02, pos: [0.0, 0.5]}
+  SOFTENING:     {label: "Yumuşatma",           meter: M03, pos: [1.0, 1.0]}
+  DYEING:        {label: "Boyama",              meter: M04, pos: [2.0, 2.5]}
+  WASHING:       {label: "Yıkama / durulama",   meter: M05, pos: [2.0, 1.5]}
+  COOLING_TOWER: {label: "Soğutma kulesi",      meter: M06, pos: [2.0, 0.5]}
+  BOILER:        {label: "Buhar kazanı",        meter: M07, pos: [2.0, -0.5]}
+  WWTP:          {label: "Atık su arıtma",      meter: M08, pos: [3.0, 1.0]}
+  DISCHARGE:     {label: "Deşarj",              meter: M09, pos: [4.0, 1.0]}
+
+edges:
+  - [MAINS, SOFTENING]
+  - [WELL, SOFTENING]
+  - [SOFTENING, DYEING]
+  - [SOFTENING, WASHING]
+  - [SOFTENING, COOLING_TOWER]
+  - [SOFTENING, BOILER]
+  - [DYEING, WWTP]
+  - [WASHING, WWTP]
+  - [COOLING_TOWER, WWTP]
+  - [BOILER, WWTP]
+  - [WWTP, DISCHARGE]
+
+# A balance can only be closed between meters, so leaks are locatable to the
+# zone between two meter groups, not to an arbitrary pipe.
+# Order matters: consecutive subsystems share the meters between them.
+subsystems:
+  SUPPLY:       {label: "Ham su hattı ve yumuşatma",    inputs: [M01, M02],           outputs: [M03]}
+  DISTRIBUTION: {label: "Yumuşak su dağıtım hattı",     inputs: [M03],                outputs: [M04, M05, M06, M07]}
+  PROCESS:      {label: "Proses üniteleri ve drenaj",   inputs: [M04, M05, M06, M07], outputs: [M08]}
+  TREATMENT:    {label: "Atık su arıtma",               inputs: [M08],                outputs: [M09]}
+
+# Expected (non-leak) losses. Illustrative engineering assumptions, not
+# measurements: they must be calibrated on a real site.
+expected_losses:
+  cooling_evaporation_drift_ratio: 0.75   # share of tower make-up that never returns as blowdown (~4 cycles of concentration)
+  boiler_steam_ratio: 0.30                # share of boiler feed lost as steam / flash
+  product_moisture_m3_per_kg: 0.0008      # water leaving with fabric and evaporated in drying
+  sludge_ratio: 0.01                      # share of WWTP inflow leaving with sludge
+
+simulation:
+  start: "2026-11-01"
+  days: 30
+  capacity_kgph: 600
+  well_share: 0.40
+  shift_load:                     # fraction of capacity
+    weekday: {day: 1.00, evening: 0.95, night: 0.85}   # 06-14, 14-22, 22-06
+    saturday: {day: 0.90, evening: 0.85, night: 0.10}
+    sunday: {day: 0.10, evening: 0.10, night: 0.10}
+  production_noise: {std: 0.05, ar1: 0.7}
+  demand:                         # flow = base + specific use * production
+    DYEING:        {base_m3h: 0.3, specific_l_per_kg: 35}
+    WASHING:       {base_m3h: 0.4, specific_l_per_kg: 45}
+    COOLING_TOWER: {base_m3h: 1.0, specific_l_per_kg: 12}
+    BOILER:        {base_m3h: 0.8, specific_l_per_kg: 9}
+  demand_noise: {std: 0.04, ar1: 0.5}     # process variability (recipe mix), not meter error
+  loss_variability_std: 0.08              # true losses fluctuate around the coefficients above
+  evaporation_daily_swing: 0.05           # more evaporation in the afternoon
+  meter_noise_std: {M01: 0.02, M02: 0.02, M03: 0.02, M04: 0.025, M05: 0.025, M06: 0.03, M07: 0.03, M08: 0.02, M09: 0.02}
+  missing_rate: 0.01
+
+# Injected faults. Ground truth: only simulate.py and evaluate.py may use this.
+# leak  magnitude = m3/h, spike magnitude = extra m3/h sent to drain,
+# drift magnitude = relative error reached at the end of the ramp.
+faults:
+  - {id: A1, type: leak,  node: DISTRIBUTION,  meter: null, start: "2026-11-04 08:00", hours: 48,  magnitude: 4.0}
+  - {id: A2, type: leak,  node: SUPPLY,        meter: null, start: "2026-11-09 14:00", hours: 36,  magnitude: 3.5}
+  - {id: A3, type: spike, node: DYEING,        meter: M04,  start: "2026-11-12 22:00", hours: 3,   magnitude: 14.0}
+  - {id: A4, type: drift, node: WASHING,       meter: M05,  start: "2026-11-14 00:00", hours: 168, magnitude: -0.12}
+  - {id: A5, type: drift, node: DISCHARGE,     meter: M09,  start: "2026-11-15 00:00", hours: 144, magnitude: -0.06}
+  - {id: A6, type: spike, node: COOLING_TOWER, meter: M06,  start: "2026-11-23 09:00", hours: 2,   magnitude: 8.0}
+  - {id: A7, type: leak,  node: WASHING,       meter: null, start: "2026-11-25 03:00", hours: 60,  magnitude: 4.5}
+  - {id: A8, type: spike, node: BOILER,        meter: M07,  start: "2026-11-29 13:00", hours: 2,   magnitude: 6.0}
+
+detection:
+  # Slow rule (leak, drift): trailing rolling median, then k * MAD.
+  slow_window_h: 7            # 7 h median cuts noise std by ~2 and ignores spikes up to 3 h
+  slow_k: 3.5                 # smallest k with <= 2 false alarms/month on fault-free data (dev seeds 1-5)
+  slow_min_consecutive_h: 4
+  drift_window_h: 48          # meter faults only; shortest of 24/48/72 h with the best drift recall on dev seeds 1-5
+  # Fast rule (spike): raw hourly deviation from the production-based demand.
+  fast_k: 6.0                 # single-hour alarms need a stricter threshold than the slow rule
+  fast_min_consecutive_h: 1
+  merge_gap_h: 6              # joins one fault that flickers around the threshold
+  pair_overlap_min: 0.5       # opposite-sign overlap that turns two balance alarms into a meter fault
+  unit_localise_z: 2.0        # unit demand deviation needed to pin a PROCESS leak on one unit
+  isolation_forest:
+    n_estimators: 300
+    contamination: 0.10       # assumed share of abnormal hours; unknown in real life, see sensitivity table
+    rolling_window_h: 6
+
+evaluation:
+  robustness_seeds: [101, 102, 103, 104, 105, 106, 107, 108, 109, 110]   # held out: not used while choosing thresholds
+  slow_k_grid: [3.0, 3.5, 4.0, 5.0]
+  contamination_grid: [0.05, 0.10, 0.20, 0.40]
+
+# Subsector whose discharge table applies by default (config/discharge_limits.json)
+discharge_table: "10.2"
